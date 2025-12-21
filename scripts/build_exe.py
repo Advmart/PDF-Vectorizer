@@ -22,6 +22,8 @@ def build_exe():
         "--windowed",  # No console window (GUI mode)
         "--icon=NONE",  # Add icon path here if available
         "--add-data=src;src",  # Include source code
+        "--add-data=third_party/ghostscript/bin;ghostscript/bin",  # Include Ghostscript binaries
+        "--add-data=third_party/ghostscript/lib;ghostscript/lib",  # Include Ghostscript libraries
         "--hidden-import=tkinter",
         "--hidden-import=src.domain.models.job",
         "--hidden-import=src.domain.models.pdf",

@@ -1,0 +1,6 @@
+# Ignore installer files
+*.exe
+!bin/*.exe
+!bin/*.dll
+
+# Only keep bin/ and lib/ directories
