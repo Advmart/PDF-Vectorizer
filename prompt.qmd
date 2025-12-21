@@ -1,0 +1,167 @@
+Añado esa información como una **extensión conservadora** de la teoría anterior: mantengo el dominio `Job/PDF/Time` y refuerzo (i) el **contrato de `Outline`** como “fuentes → curvas”, y (ii) introduzco un **metanivel mínimo de sistema** para capturar stack, arquitectura hexagonal y publicación (binario + GitHub Pages) sin contaminar la lógica de procesamiento.
+
+---
+
+## 0) Extensión de dominio (tipos nuevos)
+
+Añadimos tipos (además de `PDF, Job, Time, Op, St, Mode, Box`):
+
+* **Sys**: el sistema/aplicación.
+* **Tool** = {Python, Ghostscript}.
+* **Arch** = {Hexagonal}.
+* **Repo**: repositorio (GitHub).
+* **Artifact**: artefacto publicable (binario, sitio).
+* **Platform** = {GitHub, GitHubPages}.
+* **Audience** = {Designers, Others}. *(si no quieres granularidad, deja solo Designers)*
+
+Constantes:
+
+* `App : Sys`  (la aplicación que desarrollamos)
+
+---
+
+## 1) Firma adicional (funciones/predicados)
+
+### Sistema / arquitectura / tooling
+
+* `arch : Sys → Arch`
+* `uses : Sys × Tool → Bool`
+* `repo : Sys → Repo`
+* `publishes : Sys → Seq(Artifact)`
+* `hosts : Artifact → Platform`
+* `downloadable : Artifact → Bool`
+* `binary : Artifact → Bool`
+* `site : Artifact → Bool`
+* `targets : Sys × Audience → Bool`
+
+### Ejecución / backend
+
+* `runsOn : Job → Sys`
+* `engine : Job → Tool⊥`  (⊥ = no especificado)
+
+### Propiedades de PDF (para “fuentes → curvas” e Illustrator)
+
+* `EmbedsFonts(p)`  (el PDF trae fuentes embebidas)
+* `TextOutlined(p)`  (“todo texto relevante” está convertido a contornos/curvas vectoriales)
+* `IllustratorEditable(p)`  (importable/editable en Illustrator sin dependencia tipográfica)
+
+Axioma puente útil (intencional, no algorítmico):
+
+* `TextOutlined(p) → ¬UsesFonts(p)`
+  (si el texto está en curvas, el PDF no depende de fuentes para renderizar ese texto)
+
+---
+
+## 2) Axiomas del “producto” (core funcional)
+
+### (P1) Intención principal: Outline convierte tipografía a curvas
+
+Refinamos la postcondición de `Outline`:
+
+**A7 (Outline ⇒ curvas + editable):**
+[
+\forall j,t:\ (op(j)=Outline \land \sigma(j,t)=Completed)\ \rightarrow\
+\Big(
+\forall i\ \exists k\ [,SameAppearance(At(in(j),i),At(out(j),k))\ \land\ TextOutlined(At(out(j),k))\ \land\ IllustratorEditable(At(out(j),k)),]
+\Big)
+]
+
+Esto sustituye (o fortalece) la versión anterior que solo decía “misma apariencia y sin fuentes”. Ahora el requisito queda alineado con tu objetivo: **“convertir fuentes embebidas (p.ej. Canva) a curvas para editar en Illustrator sin problemas tipográficos”**.
+
+**A8 (si el input trae fuentes embebidas, el output elimina dependencia tipográfica):**
+[
+\forall j,t:\ (op(j)=Outline \land \sigma(j,t)=Completed)\ \rightarrow\
+\forall i\ (EmbedsFonts(At(in(j),i)) \rightarrow TextOutlined(\exists k\ At(out(j),k)))
+]
+*(si prefieres evitar el (\exists k) dentro, se formula como en A7, por cada (i) existe un (k))*.
+
+> Nota formal: `TextOutlined` y `IllustratorEditable` se dejan como predicados observacionales/operacionales (igual que `SameAppearance`). El “cómo” (Ghostscript flags, verificación, tolerancias) vive fuera del núcleo lógico, como corresponde a hexagonal.
+
+---
+
+## 3) Axiomas de implementación (hexagonal + Python/Ghostscript) en metanivel
+
+Aquí formalizamos **restricciones de construcción** sin mezclarlo con la semántica de PDFs.
+
+### (I1) Arquitectura y stack
+
+**A9 (arquitectura hexagonal + tooling):**
+[
+arch(App)=Hexagonal\ \land\ uses(App,Python)\ \land\ uses(App,Ghostscript)
+]
+
+### (I2) Los jobs corren “en” la app y el motor de Outline es Ghostscript
+
+**A10 (todos los jobs pertenecen a la app):**
+[
+\forall j:\ runsOn(j)=App
+]
+
+**A11 (backend del caso Outline):**
+[
+\forall j:\ (op(j)=Outline \rightarrow engine(j)=Ghostscript)
+]
+
+Esto captura tu frase “envoltorio de interfaz gráfica en Python sobre Ghostscript” sin imponer detalles de UI (que ya están cubiertos por el axioma de no bloqueo).
+
+---
+
+## 4) Axiomas de entrega (binario + GitHub + GitHub Pages)
+
+Formalizamos la obligación de publicar código, binario y página.
+
+Sea `R = repo(App)`.
+
+**A12 (repo en GitHub):**
+[
+\exists r:\ (r=repo(App))\ \land\ True
+]
+*(si quieres explicitar “GitHub” como plataforma del repo, añade `repoHost : Repo → Platform` y fuerza `repoHost(r)=GitHub`.)*
+
+**A13 (existen artefactos publicados: binario descargable y sitio):**
+[
+\exists a_b,a_s:\ a_b\neq a_s\ \land\ a_b\in publishes(App)\ \land\ a_s\in publishes(App)\ \land
+binary(a_b)\land downloadable(a_b)\land hosts(a_b)=GitHub\ \land
+site(a_s)\land hosts(a_s)=GitHubPages
+]
+
+Esto modela:
+
+* “se genera el binario”
+* “se sube a GitHub para descargar”
+* “se publica en GitHub Pages”
+
+Si quieres capturar explícitamente “se usa dependencia de GitHub Pages para publicar”, se puede introducir un predicado `BuildUses(App, gh_pages_dependency)`; pero a nivel lógico de producto suele bastar con la obligación observable: **hay sitio en GitHubPages**.
+
+---
+
+## 5) Público objetivo (requisito de diseño)
+
+**A14 (audiencia objetivo):**
+[
+targets(App,Designers)
+]
+
+Opcionalmente, si quieres hacerlo funcionalmente verificable: “para diseñadores que quieren editar PDFs en Illustrator sin problemas tipográficos” ya queda reflejado en `IllustratorEditable` y `TextOutlined` como postcondición de `Outline`.
+
+---
+
+## 6) Teoría extendida
+
+Si antes tenías (T={A1..A6,\ \text{Pre/Post},\ \text{No bloqueo}}), ahora:
+
+[
+T' = T\ \cup\ {A7,A8,A9,A10,A11,A13,A14}
+]
+
+Con esto, tu especificación queda “bella” en el sentido de:
+
+1. **núcleo de dominio** (Jobs/PDF/estados/contratos),
+2. **puentes observacionales** (`TextOutlined`, `IllustratorEditable`),
+3. **metacontratos de implementación y entrega** (hexagonal, Ghostscript, binario, GitHub Pages) separados del dominio.
+
+Si quieres, el siguiente paso “Dirac” es factorizar todos los post de operaciones como un único esquema:
+[
+Completed(j,t)\Rightarrow Post(op(j),j)
+]
+y definir `Post` por casos (Outline/Merge/Split/Reorder), dejando A7 como el caso `Post(Outline,j)`.
