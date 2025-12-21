@@ -1,0 +1,6 @@
+# Core
+ghostscript>=0.7
+
+# PDF handling
+pypdf>=3.0.0
+pdfminer.six>=20221105
