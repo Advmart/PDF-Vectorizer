@@ -4,3 +4,7 @@ ghostscript>=0.7
 # PDF handling
 pypdf>=3.0.0
 pdfminer.six>=20221105
+PyMuPDF>=1.23.0  # For PDF rendering and thumbnails
+
+# Image handling
+Pillow>=10.0.0  # For image manipulation in GUI

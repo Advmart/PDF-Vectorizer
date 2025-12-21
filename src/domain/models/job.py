@@ -17,7 +17,7 @@ from enum import Enum
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Union, Optional
+from typing import Union, Optional, List
 import uuid
 
 
@@ -37,9 +37,16 @@ class Operation(Enum):
     """
     PDF processing operations.
 
-    Currently supports only OUTLINE as per project scope.
+    Supports:
+    - OUTLINE: Convert fonts to vector curves (A7, A8)
+    - MERGE: Combine multiple PDFs into one
+    - SPLIT: Separate PDF into individual pages
+    - REORDER: Rearrange pages within a PDF
     """
     OUTLINE = "outline"
+    MERGE = "merge"
+    SPLIT = "split"
+    REORDER = "reorder"
 
 
 @dataclass
@@ -52,10 +59,12 @@ class Job:
 
     Attributes:
         id: Unique identifier for the job
-        operation: The operation to perform (e.g., OUTLINE)
+        operation: The operation to perform (e.g., OUTLINE, MERGE, SPLIT, REORDER)
         status: Current status of the job
-        input_path: Path to the input PDF file
+        input_path: Path to the input PDF file (or first file for MERGE)
         output_path: Path to the output PDF file (set on completion)
+        additional_inputs: List of additional input files (for MERGE operation)
+        page_order: List of page numbers for reordering (for REORDER operation)
         created_at: Timestamp when the job was created
         updated_at: Timestamp when the job was last updated
         error_message: Error message if job failed
@@ -63,6 +72,8 @@ class Job:
     operation: Operation
     input_path: Path
     output_path: Optional[Path] = None
+    additional_inputs: Optional[List[Path]] = None
+    page_order: Optional[List[int]] = None
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     status: JobStatus = JobStatus.PENDING
     created_at: datetime = field(default_factory=datetime.now)
@@ -74,6 +85,8 @@ class Job:
         operation: Operation,
         input_path: Union[str, Path],
         output_path: Optional[Union[str, Path]] = None,
+        additional_inputs: Optional[List[Union[str, Path]]] = None,
+        page_order: Optional[List[int]] = None,
         **kwargs
     ):
         """
@@ -83,6 +96,8 @@ class Job:
             operation: The operation to perform
             input_path: Path to input PDF (string or Path)
             output_path: Optional path to output PDF (string or Path)
+            additional_inputs: Optional list of additional input PDFs (for MERGE)
+            page_order: Optional list of page numbers (for REORDER)
             **kwargs: Additional optional fields
         """
         # Convert paths to Path objects
@@ -91,10 +106,19 @@ class Job:
         if isinstance(output_path, str):
             output_path = Path(output_path)
 
+        # Convert additional_inputs to Path objects
+        if additional_inputs:
+            additional_inputs = [
+                Path(p) if isinstance(p, str) else p
+                for p in additional_inputs
+            ]
+
         # Initialize fields
         self.operation = operation
         self.input_path = input_path
         self.output_path = output_path
+        self.additional_inputs = additional_inputs
+        self.page_order = page_order
         self.id = kwargs.get('id', str(uuid.uuid4()))
         self.status = kwargs.get('status', JobStatus.PENDING)
         self.created_at = kwargs.get('created_at', datetime.now())
