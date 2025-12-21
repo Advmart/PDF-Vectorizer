@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurvePDF - Convert PDF Fonts to Curves</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="container">
+                <div class="logo">
+                    <h1>CurvePDF</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#download">Download</a></li>
+                    <li><a href="#docs">Documentation</a></li>
+                    <li><a href="https://github.com/sergioatanacio/CurvePDF" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Convert PDF Fonts to Vector Curves</h1>
+            <p class="subtitle">Edit Canva PDFs in Illustrator without font issues</p>
+            <div class="cta-buttons">
+                <a href="#download" class="btn btn-primary">Download for Windows</a>
+                <a href="https://github.com/sergioatanacio/CurvePDF" class="btn btn-secondary">View on GitHub</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem/Solution Section -->
+    <section class="problem-solution">
+        <div class="container">
+            <div class="problem">
+                <h2>The Problem</h2>
+                <ul>
+                    <li>Export a PDF from Canva with custom fonts</li>
+                    <li>Try to edit it in Adobe Illustrator</li>
+                    <li>Get "missing font" warnings</li>
+                    <li>Text renders incorrectly</li>
+                    <li>Need to install specific fonts</li>
+                </ul>
+            </div>
+            <div class="solution">
+                <h2>The Solution</h2>
+                <p><strong>CurvePDF</strong> converts all text to vector curves (outlines), eliminating font dependencies.</p>
+                <ul>
+                    <li>No font warnings in Illustrator</li>
+                    <li>Perfect visual fidelity</li>
+                    <li>Edit without installing fonts</li>
+                    <li>Works with any PDF</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2>Features</h2>
+            <div class="feature-grid">
+                <div class="feature">
+                    <h3>🎨 Illustrator Compatible</h3>
+                    <p>Output PDFs work seamlessly in Adobe Illustrator without any font dependencies.</p>
+                </div>
+                <div class="feature">
+                    <h3>✨ Perfect Fidelity</h3>
+                    <p>Visual appearance remains identical - text is converted to editable vector paths.</p>
+                </div>
+                <div class="feature">
+                    <h3>🚀 Fast & Simple</h3>
+                    <p>Clean GUI interface or command-line for automation. One-click conversion.</p>
+                </div>
+                <div class="feature">
+                    <h3>🏗️ Clean Architecture</h3>
+                    <p>Built with hexagonal architecture, TDD, and 92% test coverage.</p>
+                </div>
+                <div class="feature">
+                    <h3>📐 Formal Specification</h3>
+                    <p>Based on rigorous mathematical axioms ensuring correctness.</p>
+                </div>
+                <div class="feature">
+                    <h3>🔓 Open Source</h3>
+                    <p>MIT licensed. View, modify, and contribute on GitHub.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="download">
+        <div class="container">
+            <h2>Download</h2>
+            <div class="download-card">
+                <h3>Windows Executable</h3>
+                <p>Standalone application for Windows 7+</p>
+                <a href="https://github.com/sergioatanacio/CurvePDF/releases/latest" class="btn btn-large">
+                    Download CurvePDF.exe
+                </a>
+                <p class="note"><strong>Note:</strong> Requires Ghostscript to be installed. <a href="#requirements">See requirements</a></p>
+            </div>
+
+            <div class="install-methods">
+                <div class="method">
+                    <h4>Python Package</h4>
+                    <pre><code>git clone https://github.com/sergioatanacio/CurvePDF.git
+cd CurvePDF
+pip install -r requirements.txt
+python -m src.main</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Requirements Section -->
+    <section id="requirements" class="requirements">
+        <div class="container">
+            <h2>Requirements</h2>
+            <div class="req-grid">
+                <div class="req-item">
+                    <h3>Windows Executable</h3>
+                    <ul>
+                        <li>Windows 7 or higher</li>
+                        <li>Ghostscript (free)</li>
+                    </ul>
+                </div>
+                <div class="req-item">
+                    <h3>Python Version</h3>
+                    <ul>
+                        <li>Python 3.11+</li>
+                        <li>Ghostscript</li>
+                        <li>Dependencies in requirements.txt</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="install-gs">
+                <h3>Installing Ghostscript</h3>
+                <div class="os-instructions">
+                    <div>
+                        <strong>Windows:</strong>
+                        <p>Download from <a href="https://www.ghostscript.com/download/gsdnld.html" target="_blank">ghostscript.com</a></p>
+                    </div>
+                    <div>
+                        <strong>Linux:</strong>
+                        <p><code>sudo apt-get install ghostscript</code></p>
+                    </div>
+                    <div>
+                        <strong>macOS:</strong>
+                        <p><code>brew install ghostscript</code></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Documentation Section -->
+    <section id="docs" class="docs">
+        <div class="container">
+            <h2>Documentation</h2>
+
+            <div class="doc-section">
+                <h3>Quick Start</h3>
+                <div class="code-example">
+                    <h4>GUI Mode:</h4>
+                    <pre><code>CurvePDF.exe
+# Or: python -m src.main</code></pre>
+                    <p>Select input PDF, click "Convert to Curves"</p>
+                </div>
+
+                <div class="code-example">
+                    <h4>CLI Mode:</h4>
+                    <pre><code>CurvePDF.exe input.pdf output.pdf
+# Or: python -m src.main input.pdf output.pdf</code></pre>
+                </div>
+            </div>
+
+            <div class="doc-section">
+                <h3>Python API</h3>
+                <pre><code>from src.application.use_cases.outline_pdf import OutlinePDFUseCase
+from src.application.dto.outline_request import OutlineRequest
+from src.domain.services.outline_service import OutlineService
+from src.infrastructure.ghostscript.adapter import GhostscriptAdapter
+from src.infrastructure.repositories.in_memory_job_repo import InMemoryJobRepository
+
+# Setup
+adapter = GhostscriptAdapter()
+service = OutlineService(pdf_processor=adapter)
+repository = InMemoryJobRepository()
+use_case = OutlinePDFUseCase(service, repository)
+
+# Execute
+request = OutlineRequest(
+    input_path="design.pdf",
+    output_path="design_outlined.pdf"
+)
+response = use_case.execute(request)
+
+if response.success:
+    print(f"Success! Output: {response.output_path}")
+else:
+    print(f"Error: {response.error_message}")</code></pre>
+            </div>
+
+            <div class="doc-links">
+                <a href="https://github.com/sergioatanacio/CurvePDF/blob/master/README.md" class="doc-link">Full Documentation</a>
+                <a href="https://github.com/sergioatanacio/CurvePDF/blob/master/BUILD.md" class="doc-link">Build Instructions</a>
+                <a href="https://github.com/sergioatanacio/CurvePDF/blob/master/prompt.qmd" class="doc-link">Formal Specification</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section class="architecture">
+        <div class="container">
+            <h2>Architecture</h2>
+            <p>CurvePDF is built with <strong>Hexagonal Architecture</strong> (Ports and Adapters):</p>
+            <div class="arch-diagram">
+                <div class="layer">
+                    <h4>Presentation</h4>
+                    <p>tkinter GUI / CLI</p>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="layer">
+                    <h4>Application</h4>
+                    <p>Use Cases / DTOs</p>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="layer">
+                    <h4>Domain</h4>
+                    <p>Business Logic / Entities</p>
+                </div>
+                <div class="arrow">↓</div>
+                <div class="layer">
+                    <h4>Infrastructure</h4>
+                    <p>Ghostscript / Repository</p>
+                </div>
+            </div>
+            <div class="principles">
+                <h3>Design Principles</h3>
+                <ul>
+                    <li><strong>Dependency Inversion:</strong> Domain defines interfaces</li>
+                    <li><strong>Single Responsibility:</strong> Clear layer separation</li>
+                    <li><strong>Test-Driven Development:</strong> 69+ tests, 92% coverage</li>
+                    <li><strong>Formal Specification:</strong> Mathematical axioms</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>CurvePDF</h4>
+                    <p>Convert PDF fonts to curves for Illustrator</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links</h4>
+                    <ul>
+                        <li><a href="https://github.com/sergioatanacio/CurvePDF">GitHub Repository</a></li>
+                        <li><a href="https://github.com/sergioatanacio/CurvePDF/issues">Report Issues</a></li>
+                        <li><a href="https://github.com/sergioatanacio/CurvePDF/blob/master/README.md">Documentation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Technology</h4>
+                    <p>Built with Python, tkinter, and Ghostscript</p>
+                    <p>Developed with TDD methodology</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 CurvePDF. MIT License. Built with Claude Code.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
