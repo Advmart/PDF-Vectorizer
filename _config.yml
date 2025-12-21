@@ -1,0 +1,4 @@
+# GitHub Pages configuration
+theme: jekyll-theme-minimal
+title: CurvePDF - PDF Font to Curves Converter
+description: Convert PDF fonts to vector curves for Adobe Illustrator editing
