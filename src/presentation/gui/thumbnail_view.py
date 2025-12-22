@@ -13,7 +13,7 @@ from pathlib import Path
 class PageThumbnailWidget(tk.Frame):
     """Widget representing a single PDF page thumbnail."""
 
-    def __init__(self, parent, page_num: int, thumbnail, on_select: Callable, on_delete: Callable):
+    def __init__(self, parent, page_num: int, thumbnail, on_select: Callable, on_delete: Callable, on_move_up: Callable, on_move_down: Callable):
         """
         Initialize page thumbnail widget.
 
@@ -23,12 +23,16 @@ class PageThumbnailWidget(tk.Frame):
             thumbnail: PhotoImage thumbnail
             on_select: Callback when selection changes
             on_delete: Callback when delete is clicked
+            on_move_up: Callback when move up is clicked
+            on_move_down: Callback when move down is clicked
         """
         super().__init__(parent, relief=tk.RAISED, borderwidth=2)
         self.page_num = page_num
         self.thumbnail = thumbnail  # Keep reference to prevent garbage collection
         self.on_select = on_select
         self.on_delete = on_delete
+        self.on_move_up = on_move_up
+        self.on_move_down = on_move_down
         self.is_selected = tk.BooleanVar(value=True)  # All pages selected by default
 
         self._setup_ui()
@@ -51,6 +55,24 @@ class PageThumbnailWidget(tk.Frame):
         self.page_label = tk.Label(self, text=f"Page {self.page_num}", font=("Arial", 9))
         self.page_label.pack(side=tk.TOP)
 
+        # Move buttons frame
+        move_frame = tk.Frame(self)
+        move_frame.pack(side=tk.TOP, pady=5)
+
+        ttk.Button(
+            move_frame,
+            text="↑",
+            command=self._on_move_up_clicked,
+            width=3
+        ).pack(side=tk.LEFT, padx=2)
+
+        ttk.Button(
+            move_frame,
+            text="↓",
+            command=self._on_move_down_clicked,
+            width=3
+        ).pack(side=tk.LEFT, padx=2)
+
         # Delete button
         self.delete_btn = ttk.Button(
             self,
@@ -67,6 +89,14 @@ class PageThumbnailWidget(tk.Frame):
     def _on_delete_clicked(self):
         """Handle delete button click."""
         self.on_delete(self.page_num)
+
+    def _on_move_up_clicked(self):
+        """Handle move up button click."""
+        self.on_move_up(self)
+
+    def _on_move_down_clicked(self):
+        """Handle move down button click."""
+        self.on_move_down(self)
 
     def get_selected(self) -> bool:
         """Check if page is selected."""
@@ -144,10 +174,34 @@ class ThumbnailGridView(tk.Frame):
                 page_num,
                 thumbnail,
                 on_select,
-                lambda pn=page_num: on_delete(pn)
+                lambda pn=page_num: on_delete(pn),
+                self._move_widget_up,
+                self._move_widget_down
             )
             widget.grid(row=row, column=col, padx=10, pady=10, sticky=tk.N)
             self.page_widgets.append(widget)
+
+    def _move_widget_up(self, widget: PageThumbnailWidget):
+        """Move widget up in the list (swap with previous)."""
+        try:
+            idx = self.page_widgets.index(widget)
+            if idx > 0:
+                # Swap with previous widget
+                self.page_widgets[idx], self.page_widgets[idx - 1] = self.page_widgets[idx - 1], self.page_widgets[idx]
+                self._reposition_widgets()
+        except ValueError:
+            pass
+
+    def _move_widget_down(self, widget: PageThumbnailWidget):
+        """Move widget down in the list (swap with next)."""
+        try:
+            idx = self.page_widgets.index(widget)
+            if idx < len(self.page_widgets) - 1:
+                # Swap with next widget
+                self.page_widgets[idx], self.page_widgets[idx + 1] = self.page_widgets[idx + 1], self.page_widgets[idx]
+                self._reposition_widgets()
+        except ValueError:
+            pass
 
     def get_selected_pages(self) -> List[int]:
         """
