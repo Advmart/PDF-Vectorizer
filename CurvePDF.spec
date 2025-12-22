@@ -4,8 +4,16 @@
 a = Analysis(
     ['src\\main.py'],
     pathex=[],
-    binaries=[],
-    datas=[('src', 'src'), ('third_party/ghostscript/bin', 'ghostscript/bin'), ('third_party/ghostscript/lib', 'ghostscript/lib')],
+    binaries=[
+        ('third_party/ghostscript/bin/gswin64c.exe', 'ghostscript/bin'),
+        ('third_party/ghostscript/bin/gswin64.exe', 'ghostscript/bin'),
+        ('third_party/ghostscript/bin/gsdll64.dll', 'ghostscript/bin'),
+        ('third_party/ghostscript/bin/gsdll64.lib', 'ghostscript/bin'),
+    ],
+    datas=[
+        ('src', 'src'),
+        ('third_party/ghostscript/lib', 'ghostscript/lib')
+    ],
     hiddenimports=[
         'tkinter',
         'PIL._tkinter_finder',
