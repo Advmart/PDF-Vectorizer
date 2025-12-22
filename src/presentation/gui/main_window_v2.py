@@ -22,6 +22,8 @@ from src.application.dto.split_dto import SplitRequest
 from src.application.dto.reorder_dto import ReorderRequest
 
 from src.presentation.gui.async_runner import AsyncRunner
+from src.presentation.gui.pdf_thumbnail import PDFThumbnailGenerator
+from src.presentation.gui.thumbnail_view import ThumbnailGridView
 
 
 class MainWindowV2:
@@ -239,47 +241,64 @@ class MainWindowV2:
         self.split_info.pack(pady=10)
 
     def _create_reorder_tab(self):
-        """Create the Reorder tab for rearranging pages."""
+        """Create the Reorder tab for rearranging and deleting pages."""
         tab = ttk.Frame(self.notebook, padding="20")
         self.notebook.add(tab, text="Reorder Pages")
 
         # Description
         desc = ttk.Label(
             tab,
-            text="Rearrange pages within a PDF (visual preview coming soon)",
+            text="Reorder pages and delete unwanted pages from your PDF using visual thumbnails",
             wraplength=800,
             justify=tk.LEFT
         )
         desc.pack(pady=(0, 20))
 
         # Input file selection
-        input_frame = ttk.LabelFrame(tab, text="PDF to Reorder", padding="10")
+        input_frame = ttk.LabelFrame(tab, text="PDF to Reorder/Edit", padding="10")
         input_frame.pack(fill=tk.X, pady=(0, 10))
 
         self.reorder_input_var = tk.StringVar()
-        ttk.Entry(input_frame, textvariable=self.reorder_input_var, width=70).pack(side=tk.LEFT, padx=(0, 10))
-        ttk.Button(input_frame, text="Browse...", command=self._browse_reorder_input).pack(side=tk.LEFT)
+        ttk.Entry(input_frame, textvariable=self.reorder_input_var, width=60).pack(side=tk.LEFT, padx=(0, 10))
+        ttk.Button(input_frame, text="Browse & Load...", command=self._browse_reorder_input).pack(side=tk.LEFT)
 
-        # Page order input (simplified for now)
-        order_frame = ttk.LabelFrame(tab, text="New Page Order (comma-separated, 1-indexed)", padding="10")
-        order_frame.pack(fill=tk.X, pady=(0, 10))
-
-        self.reorder_order_var = tk.StringVar()
-        ttk.Entry(order_frame, textvariable=self.reorder_order_var, width=70).pack(fill=tk.X)
-        ttk.Label(order_frame, text="Example: 3,1,2 (moves page 3 to first, then page 1, then page 2)",
-                 foreground="gray").pack(anchor=tk.W, pady=(5, 0))
-
-        # Reorder button
-        ttk.Button(
+        # Instructions
+        instructions = ttk.Label(
             tab,
-            text="Reorder Pages",
+            text="• Uncheck pages to exclude them from the output\n• Click 'Delete' to remove pages\n• Selected pages will be saved in the order shown",
+            foreground="gray",
+            justify=tk.LEFT
+        )
+        instructions.pack(pady=(10, 0), anchor=tk.W)
+
+        # Thumbnail view (scrollable grid)
+        thumbnail_frame = ttk.LabelFrame(tab, text="Page Thumbnails", padding="10")
+        thumbnail_frame.pack(fill=tk.BOTH, expand=True, pady=10)
+
+        self.thumbnail_view = ThumbnailGridView(thumbnail_frame)
+        self.thumbnail_view.pack(fill=tk.BOTH, expand=True)
+
+        # Initialize thumbnail generator
+        self.thumbnail_generator = PDFThumbnailGenerator()
+        self.current_pdf_path = None
+
+        # Action buttons
+        button_frame = ttk.Frame(tab)
+        button_frame.pack(fill=tk.X, pady=(10, 0))
+
+        ttk.Button(button_frame, text="Select All", command=self._select_all_pages).pack(side=tk.LEFT, padx=5)
+        ttk.Button(button_frame, text="Deselect All", command=self._deselect_all_pages).pack(side=tk.LEFT, padx=5)
+
+        ttk.Button(
+            button_frame,
+            text="Save Reordered PDF",
             command=self._execute_reorder,
             style="Accent.TButton"
-        ).pack(pady=20)
+        ).pack(side=tk.RIGHT, padx=5)
 
         # Progress
         self.reorder_progress = ttk.Progressbar(tab, mode='indeterminate')
-        self.reorder_progress.pack(fill=tk.X)
+        self.reorder_progress.pack(fill=tk.X, pady=(10, 0))
 
     # Event handlers for Outline tab
     def _browse_outline_input(self):
@@ -437,40 +456,83 @@ class MainWindowV2:
 
     # Event handlers for Reorder tab
     def _browse_reorder_input(self):
-        """Browse for PDF file to reorder."""
+        """Browse for PDF file to reorder and load thumbnails."""
         filename = filedialog.askopenfilename(
             title="Select PDF to reorder",
             filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")]
         )
         if filename:
             self.reorder_input_var.set(filename)
+            self.current_pdf_path = Path(filename)
+            self._load_thumbnails()
+
+    def _load_thumbnails(self):
+        """Load and display thumbnails for the selected PDF."""
+        if not self.current_pdf_path:
+            return
+
+        self.status_var.set("Loading thumbnails...")
+        self.thumbnail_view.clear()
+
+        try:
+            # Generate thumbnails
+            thumbnails = self.thumbnail_generator.generate_thumbnails(self.current_pdf_path)
+
+            if not thumbnails:
+                messagebox.showerror("Error", "Failed to generate thumbnails")
+                self.status_var.set("Ready")
+                return
+
+            # Load into view
+            self.thumbnail_view.load_thumbnails(
+                thumbnails,
+                on_select=self._on_page_selected,
+                on_delete=self._on_page_deleted
+            )
+
+            self.status_var.set(f"Loaded {len(thumbnails)} pages")
+
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to load thumbnails: {str(e)}")
+            self.status_var.set("Ready")
+
+    def _on_page_selected(self, page_num: int, selected: bool):
+        """Handle page selection change."""
+        pass  # Selection is tracked internally by ThumbnailGridView
+
+    def _on_page_deleted(self, page_num: int):
+        """Handle page deletion."""
+        self.thumbnail_view.remove_page(page_num)
+        remaining = len(self.thumbnail_view.page_widgets)
+        self.status_var.set(f"{remaining} pages remaining")
+
+    def _select_all_pages(self):
+        """Select all pages."""
+        self.thumbnail_view.select_all()
+
+    def _deselect_all_pages(self):
+        """Deselect all pages."""
+        self.thumbnail_view.deselect_all()
 
     def _execute_reorder(self):
-        """Execute reorder operation."""
-        input_path = self.reorder_input_var.get()
-        order_str = self.reorder_order_var.get()
-
-        if not input_path:
-            messagebox.showerror("Error", "Please select a PDF file")
+        """Execute reorder operation with selected pages."""
+        if not self.current_pdf_path:
+            messagebox.showerror("Error", "Please select and load a PDF file first")
             return
 
-        if not order_str:
-            messagebox.showerror("Error", "Please enter the new page order")
-            return
+        # Get page order from thumbnail view (0-indexed)
+        page_order = self.thumbnail_view.get_page_order()
 
-        # Parse page order (convert from 1-indexed to 0-indexed)
-        try:
-            page_order = [int(x.strip()) - 1 for x in order_str.split(',')]
-        except ValueError:
-            messagebox.showerror("Error", "Invalid page order format. Use comma-separated numbers (e.g., 3,1,2)")
+        if not page_order:
+            messagebox.showerror("Error", "No pages selected. Please select at least one page.")
             return
 
         self.reorder_progress.start()
-        self.status_var.set("Reordering pages...")
+        self.status_var.set("Saving reordered PDF...")
 
         def task():
             request = ReorderRequest(
-                input_path=Path(input_path),
+                input_path=self.current_pdf_path,
                 page_order=page_order
             )
             return self.reorder_use_case.execute(request)
@@ -481,7 +543,7 @@ class MainWindowV2:
             if response.error_message:
                 messagebox.showerror("Error", response.error_message)
             else:
-                messagebox.showinfo("Success", f"Pages reordered successfully!\n\nOutput: {response.output_path}")
+                messagebox.showinfo("Success", f"PDF saved successfully!\n\nOutput: {response.output_path}\n\nPages included: {len(page_order)}")
 
         def on_error(error):
             self.reorder_progress.stop()
