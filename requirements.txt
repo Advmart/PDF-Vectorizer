@@ -8,3 +8,6 @@ PyMuPDF>=1.23.0  # For PDF rendering and thumbnails
 
 # Image handling
 Pillow>=10.0.0  # For image manipulation in GUI
+
+# 你新增的 Web 服务依赖
+flask
