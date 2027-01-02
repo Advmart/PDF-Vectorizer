@@ -58,7 +58,10 @@
     <footer>
         <div class="container">
             <div class="footer-bottom">
-                <p>&copy; 2027 CurvePDF </p>
+                <p>&copy; 2027 CurvePDF</p>
+                {% if company %}
+                <p class="copyright">&copy; 2027 {{ company }}. All rights reserved.</p>
+                {% endif %}
             </div>
         </div>
     </footer>

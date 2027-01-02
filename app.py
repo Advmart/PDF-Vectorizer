@@ -69,6 +69,15 @@ AUTH_ENABLED = bool(AUTH_USER and AUTH_PASSWORD)
 AUTH_MISCONFIGURED = AUTH_CONFIGURED and not AUTH_ENABLED
 AUTH_REALM = "CurvePDF"
 
+# --------------------------------------------------------------------------- #
+# Optional footer attribution
+# --------------------------------------------------------------------------- #
+# This repository is public, so the company name is injected from the deploy
+# environment instead of being committed. Set it in Railway as:
+#   CURVEPDF_COMPANY=<your company legal name>
+# The footer line is rendered only when the variable is non-empty.
+COMPANY = os.environ.get("CURVEPDF_COMPANY", "").strip()
+
 
 def _configure_logging() -> None:
     """Send structured-ish logs to stdout so Railway shows them in Deploy logs."""
@@ -240,7 +249,7 @@ def _download_name(original_filename: str) -> str:
 # --------------------------------------------------------------------------- #
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", company=COMPANY)
 
 
 @app.route("/healthz")
@@ -390,6 +399,11 @@ else:
         "HTTP Basic Auth DISABLED - anyone with the URL can convert PDFs. "
         "Set CURVEPDF_USER and CURVEPDF_PASSWORD to protect this deployment."
     )
+
+logger.info(
+    "Footer attribution (CURVEPDF_COMPANY): %s",
+    COMPANY or "(not set - no extra footer line rendered)",
+)
 
 
 if __name__ == "__main__":

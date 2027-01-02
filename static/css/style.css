@@ -503,6 +503,11 @@ footer {
     opacity: 0.8;
 }
 
+.footer-bottom .copyright {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .hero h1 {
