@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "python",
+  "deploy": {
+    "aptPackages": ["ghostscript"],
+    "startCommand": "gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300 --graceful-timeout 30 --access-logfile - --error-logfile -"
+  },
+  "exclude": [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "third_party",
+    "releases",
+    "docs",
+    "tests",
+    "_diag",
+    "*.exe",
+    "*.dll",
+    "*.lib",
+    "*.zip"
+  ]
+}

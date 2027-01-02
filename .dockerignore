@@ -1,0 +1,39 @@
+# Version control / tooling
+.git
+.gitignore
+.github
+.pytest_cache
+.vscode
+
+# Local virtual environments
+.venv
+venv
+env
+
+# Python caches
+__pycache__
+*.py[cod]
+*.egg-info
+
+# Bundled Windows binaries - ~26 MB+ and useless on Linux.
+# On Linux the app resolves `gs` from PATH (see find_ghostscript()).
+third_party
+
+# Pre-built Windows releases (ZIP + EXE) - not needed to run the web service
+releases
+*.exe
+*.dll
+*.lib
+*.zip
+
+# Static site / docs - not used by the Flask app
+docs
+
+# Tests, fixtures and dev-only files
+tests
+_diag
+pytest.ini
+requirements-dev.txt
+prompt.qmd
+BUILD.md
+RELEASE_NOTES_v1.0.0.md

@@ -1,2 +1,13 @@
+# Fallback configuration for the Nixpacks builder.
+#
+# Railway currently builds this project with Railpack, which IGNORES this file
+# (see railpack.json for the equivalent, and Dockerfile for the primary build
+# definition). It is kept so that switching the service back to Nixpacks in
+# Railway -> Settings -> Build still provides Ghostscript.
+
 [phases.setup]
 aptPkgs = ["ghostscript"]
+nixPkgs = ["ghostscript"]
+
+[start]
+cmd = "gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300 --graceful-timeout 30 --access-logfile - --error-logfile -"

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurvePDF - Conversion failed</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .error-panel {
+            max-width: 760px;
+            margin: 64px auto;
+            padding: 32px;
+            border: 1px solid #e3c4c4;
+            border-radius: 12px;
+            background: #fdf5f5;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        .error-panel h1 { margin-top: 0; font-size: 1.5rem; color: #a12626; }
+        .error-code {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: #a12626;
+            color: #fff;
+            font-size: 0.8rem;
+            letter-spacing: .04em;
+        }
+        .error-message {
+            margin: 20px 0;
+            padding: 16px;
+            border-left: 4px solid #a12626;
+            background: #fff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .error-hint { color: #555; font-size: 0.9rem; }
+        .error-actions { margin-top: 28px; }
+        .error-actions a {
+            display: inline-block;
+            margin-right: 12px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: #1f6feb;
+            color: #fff;
+            text-decoration: none;
+        }
+        .error-actions a.secondary { background: #6b7280; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="container">
+                <div class="logo">
+                    <h1>CurvePDF</h1>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="error-panel">
+        <span class="error-code">HTTP {{ status }}</span>
+        <h1>Could not convert your PDF</h1>
+
+        <p class="error-message">{{ message }}</p>
+
+        {% if detail %}
+        <p class="error-hint">Diagnostics:</p>
+        <p class="error-message">{{ detail }}</p>
+        {% endif %}
+
+        <p class="error-hint">
+            Tip: open <a href="/healthz">/healthz</a> to check whether Ghostscript is
+            installed in this deployment.
+        </p>
+
+        <div class="error-actions">
+            <a href="/">Try again</a>
+            <a href="/healthz" class="secondary">Service health</a>
+        </div>
+    </main>
+</body>
+</html>
