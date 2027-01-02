@@ -109,7 +109,48 @@ nav {
     display: flex;
     gap: 1rem;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
     margin-top: 2rem;
+}
+
+/* Upload form inside the hero (index.html) */
+.cta-buttons .file-input {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.cta-buttons .file-input::file-selector-button {
+    margin-right: 1rem;
+    padding: 0.55rem 1.2rem;
+    border: none;
+    border-radius: 5px;
+    background: #fff;
+    color: #667eea;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cta-buttons .file-input::file-selector-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* <button> elements need a reset before .btn styles look right */
+button.btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
 }
 
 /* Problem/Solution Section */

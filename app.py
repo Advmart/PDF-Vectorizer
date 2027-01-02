@@ -8,6 +8,13 @@ GET  /healthz   Runtime diagnostics: is Ghostscript reachable, which version,
                 is the temp directory writable. Use this to verify a deployment
                 without uploading a file.
 
+Access control
+--------------
+The service is meant for a small internal team, so every route can be gated
+behind HTTP Basic Auth by setting ``CURVEPDF_USER`` and ``CURVEPDF_PASSWORD``
+in the environment (never in the repository). When either variable is missing
+the service stays open, so local runs and the smoke scripts keep working.
+
 Why /healthz exists
 -------------------
 The service used to fail with ``Ghostscript (gs) not found`` because Railway
@@ -18,6 +25,7 @@ makes the result of that fix directly observable from the browser.
 
 from __future__ import annotations
 
+import hmac
 import io
 import logging
 import os
@@ -30,7 +38,7 @@ import traceback
 from pathlib import Path
 from typing import Optional
 
-from flask import Flask, jsonify, render_template, request, send_file
+from flask import Flask, Response, jsonify, render_template, request, send_file
 
 from src.application.dto.outline_request import OutlineRequest
 from src.application.use_cases.outline_pdf import OutlinePDFUseCase
@@ -44,6 +52,22 @@ from src.infrastructure.repositories.in_memory_job_repo import InMemoryJobReposi
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
 # `gs --version` should answer instantly; never let a hung binary block a request.
 GS_VERSION_TIMEOUT = 10
+
+# --------------------------------------------------------------------------- #
+# Internal access control (HTTP Basic Auth)
+# --------------------------------------------------------------------------- #
+# Keeping the credentials in the environment (Railway variables) means the
+# internal URL and password are never committed to git.
+#   * neither variable set  -> open (local dev, smoke scripts unchanged)
+#   * both set              -> every route requires Basic Auth
+#   * only one of them set  -> fail CLOSED (503) so a typo can never leave the
+#                              deployment silently unprotected
+AUTH_USER = os.environ.get("CURVEPDF_USER", "")
+AUTH_PASSWORD = os.environ.get("CURVEPDF_PASSWORD", "")
+AUTH_CONFIGURED = bool(AUTH_USER or AUTH_PASSWORD)
+AUTH_ENABLED = bool(AUTH_USER and AUTH_PASSWORD)
+AUTH_MISCONFIGURED = AUTH_CONFIGURED and not AUTH_ENABLED
+AUTH_REALM = "CurvePDF"
 
 
 def _configure_logging() -> None:
@@ -63,6 +87,57 @@ logger = logging.getLogger("curvepdf.web")
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
+
+
+def _constant_time_equals(left: str, right: str) -> bool:
+    """Compare two secrets without leaking length/prefix through timing.
+
+    ``hmac.compare_digest`` only accepts ASCII ``str``; encoding to UTF-8 bytes
+    first keeps non-ASCII passwords from raising ``TypeError``.
+    """
+    return hmac.compare_digest(left.encode("utf-8"), right.encode("utf-8"))
+
+
+@app.before_request
+def _require_basic_auth():
+    """Gate every route behind HTTP Basic Auth when credentials are configured.
+
+    Returning 401 with ``WWW-Authenticate`` makes browsers show their native
+    login dialog; curl/API clients can send the same header. ``/healthz`` is
+    protected as well because it leaks filesystem paths and platform details.
+    """
+    if AUTH_MISCONFIGURED:
+        logger.error("auth: fail-closed, CURVEPDF_USER/CURVEPDF_PASSWORD is half-set")
+        return Response(
+            "Server misconfigured: set BOTH CURVEPDF_USER and CURVEPDF_PASSWORD.\n",
+            503,
+            mimetype="text/plain",
+        )
+
+    if not AUTH_ENABLED:
+        return None
+
+    auth = request.authorization
+    if (
+        auth is not None
+        and (auth.type or "").lower() == "basic"
+        and _constant_time_equals(auth.username or "", AUTH_USER)
+        and _constant_time_equals(auth.password or "", AUTH_PASSWORD)
+    ):
+        return None
+
+    logger.warning(
+        "auth: rejected %s %s from %s",
+        request.method,
+        request.path,
+        request.remote_addr,
+    )
+    return Response(
+        "Authentication required to use this CurvePDF deployment.\n",
+        401,
+        {"WWW-Authenticate": f'Basic realm="{AUTH_REALM}", charset="UTF-8"'},
+        mimetype="text/plain",
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -188,6 +263,7 @@ def healthz():
         "tmp_writable": tmp_ok,
         "tmp_error": tmp_error,
         "max_upload_mb": MAX_UPLOAD_BYTES // (1024 * 1024),
+        "auth_enabled": AUTH_ENABLED,
         "builder": os.environ.get("RAILPACK_BUILD_CMD")
         or ("nixpacks" if os.environ.get("NIXPACKS_PATH") else None),
     }
@@ -301,6 +377,19 @@ if _startup_gs["gs_available"]:
     )
 else:
     logger.error("Ghostscript NOT available: %s", _startup_gs["gs_error"])
+
+if AUTH_ENABLED:
+    logger.info("HTTP Basic Auth ENABLED for user '%s'", AUTH_USER)
+elif AUTH_MISCONFIGURED:
+    logger.error(
+        "HTTP Basic Auth MISCONFIGURED: set BOTH CURVEPDF_USER and "
+        "CURVEPDF_PASSWORD - every request now fails closed with 503"
+    )
+else:
+    logger.warning(
+        "HTTP Basic Auth DISABLED - anyone with the URL can convert PDFs. "
+        "Set CURVEPDF_USER and CURVEPDF_PASSWORD to protect this deployment."
+    )
 
 
 if __name__ == "__main__":
