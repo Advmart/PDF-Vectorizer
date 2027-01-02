@@ -58,12 +58,23 @@
     <footer>
         <div class="container">
             <div class="footer-bottom">
-                <p>&copy; 2027 CurvePDF</p>
+                <p>&copy; <span class="footer-year">{{ year }}</span> CurvePDF</p>
                 {% if company %}
-                <p class="copyright">&copy; 2027 {{ company }}. All rights reserved.</p>
+                <p class="copyright">&copy; <span class="footer-year">{{ year }}</span> {{ company }}. All rights reserved.</p>
                 {% endif %}
             </div>
         </div>
     </footer>
+
+    <!--
+        The year is rendered server-side (UTC) and then refreshed here so the
+        footer always matches the visitor's own calendar, even during the hours
+        where UTC and the visitor are in different years.
+    -->
+    <script>
+        document.querySelectorAll('.footer-year').forEach(function (el) {
+            el.textContent = new Date().getFullYear();
+        });
+    </script>
 </body>
 </html>

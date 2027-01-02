@@ -35,6 +35,7 @@ import subprocess
 import sys
 import tempfile
 import traceback
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -244,12 +245,23 @@ def _download_name(original_filename: str) -> str:
     return f"{safe_stem or 'document'}_curves.pdf"
 
 
+def _current_year() -> int:
+    """Current year for the footer copyright notice.
+
+    Computed per request (not at import time) so a long-running container rolls
+    over correctly on Jan 1 without a redeploy. This UTC value is the no-JS
+    fallback; the template also refreshes it in the browser so a visitor in
+    UTC+8 sees the new year immediately.
+    """
+    return datetime.now(timezone.utc).year
+
+
 # --------------------------------------------------------------------------- #
 # Routes
 # --------------------------------------------------------------------------- #
 @app.route("/")
 def index():
-    return render_template("index.html", company=COMPANY)
+    return render_template("index.html", company=COMPANY, year=_current_year())
 
 
 @app.route("/healthz")
